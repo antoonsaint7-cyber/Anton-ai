@@ -25,3 +25,9 @@ def test_captcha_requires_human_handoff():
     decision = inspect_page_for_handoff("Please complete the CAPTCHA to continue")
     assert decision.handoff_to_user is True
     assert decision.requires_approval is True
+
+
+
+def test_file_upload_requires_approval():
+    decision = evaluate_action("upload", target_description="file input")
+    assert decision.requires_approval is True
