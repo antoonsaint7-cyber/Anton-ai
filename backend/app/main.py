@@ -126,7 +126,7 @@ class TaskRequest(BaseModel):
 
 
 class ActionRequest(BaseModel):
-    action: Literal["read", "click", "fill", "navigate", "screenshot"]
+    action: Literal["read", "click", "fill", "navigate", "screenshot", "upload"]
     selector: str = Field(default="", max_length=1000)
     value: str = Field(default="", max_length=5000)
     approved: bool = False
@@ -267,7 +267,19 @@ async def execute_step(session_id: str, payload: ActionRequest):
             description = await browser.element_description(session_id, payload.selector)
 
         value = payload.value
-        needs_secret_approval = value in {"$site.username", "$site.password"}
+        if payload.action == "upload":
+            if not task_row:
+                raise HTTPException(status_code=400, detail="Screenshot upload requires a saved task.")
+            if value != "$task.screenshot":
+                raise HTTPException(status_code=400, detail="Only the current task screenshot can be uploaded in this version.")
+            if not task_row["evidence_path"]:
+                raise HTTPException(status_code=400, detail="Capture a screenshot step before uploading it.")
+            screenshot_path = Path(task_row["evidence_path"]).resolve()
+            if screenshot_path.parent != EVIDENCE_DIR.resolve() or not screenshot_path.is_file():
+                raise HTTPException(status_code=400, detail="The task screenshot evidence is missing.")
+            value = str(screenshot_path)
+
+        needs_secret_approval = payload.value in {"$site.username", "$site.password"}
         if needs_secret_approval:
             session = browser.get(session_id)
             site = get_site(session.site_id)
