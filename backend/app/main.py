@@ -261,6 +261,9 @@ async def execute_step(session_id: str, payload: ActionRequest):
         if task_row["session_id"] != session_id:
             raise HTTPException(status_code=400, detail="Task does not belong to this browser session.")
 
+    if task_row and task_row["status"] == "cancelled":
+        raise HTTPException(status_code=409, detail="This task was cancelled; create a new plan to continue.")
+
     try:
         description = ""
         if payload.action in {"click", "fill"}:
@@ -359,6 +362,20 @@ async def execute_step(session_id: str, payload: ActionRequest):
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except BrowserInputError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/tasks/{task_id}/cancel")
+async def cancel_task(task_id: str):
+    task = get_task(task_id)
+    if task["status"] in {"completed", "cancelled"}:
+        return {"task_id": task_id, "status": task["status"], "cancelled": task["status"] == "cancelled"}
+    with db() as conn:
+        conn.execute(
+            "UPDATE tasks SET status=?,updated_at=CURRENT_TIMESTAMP WHERE task_id=?",
+            ("cancelled", task_id),
+        )
+        add_task_event(conn, task_id, "execution_cancelled", {"source": "user"})
+    return {"task_id": task_id, "status": "cancelled", "cancelled": True}
 
 
 @app.post("/api/tasks/{task_id}/verify")
