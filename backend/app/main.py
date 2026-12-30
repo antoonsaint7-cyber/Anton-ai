@@ -109,7 +109,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="ANTON AI AGENT",
-    version="0.5.0",
+    version="0.6.0",
     description="Local-first website task agent with visible browser snapshots, task history, and evidence checks.",
     lifespan=lifespan,
 )
@@ -118,6 +118,11 @@ app = FastAPI(
 class SiteCreate(BaseModel):
     label: str = Field(min_length=1, max_length=80)
     url: str = Field(min_length=8, max_length=2048)
+    username: str = Field(default="", max_length=320)
+    password: str = Field(default="", max_length=2048)
+
+
+class CredentialsUpdate(BaseModel):
     username: str = Field(default="", max_length=320)
     password: str = Field(default="", max_length=2048)
 
@@ -151,7 +156,7 @@ async def home():
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "service": "ANTON AI AGENT", "version": "0.5.0"}
+    return {"status": "ok", "service": "ANTON AI AGENT", "version": "0.6.0"}
 
 
 @app.get("/api/sites")
@@ -178,6 +183,24 @@ async def add_site(payload: SiteCreate):
         )
         site_id = cursor.lastrowid
     return {"id": site_id, "label": payload.label.strip(), "url": safe_url}
+
+
+@app.put("/api/sites/{site_id}/credentials")
+async def update_site_credentials(site_id: int, payload: CredentialsUpdate):
+    get_site(site_id)
+    if not payload.username.strip() and not payload.password:
+        raise HTTPException(status_code=400, detail="Enter a username or password before saving.")
+    try:
+        username_cipher = encrypt_text(payload.username.strip())
+        password_cipher = encrypt_text(payload.password)
+    except VaultNotConfigured as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    with db() as conn:
+        conn.execute(
+            "UPDATE sites SET username_cipher=?,password_cipher=? WHERE id=?",
+            (username_cipher, password_cipher, site_id),
+        )
+    return {"site_id": site_id, "saved": True, "encrypted": True}
 
 
 @app.post("/api/sites/{site_id}/start")
