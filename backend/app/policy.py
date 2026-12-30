@@ -69,7 +69,7 @@ def evaluate_action(
             "This field may contain login or personal information. Confirm before filling it.",
         )
 
-    if action in {"submit", "register", "send", "delete", "pay"}:
-        return PolicyDecision(True, "This action changes account state or sends information.")
+    if action in {"submit", "register", "send", "delete", "pay", "upload"}:
+        return PolicyDecision(True, "This action changes account state, uploads a file, or sends information.")
 
     return PolicyDecision(False)
