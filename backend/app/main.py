@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from .browser import BrowserInputError, BrowserManager, validate_http_url
 from .llm import PlannerNotConfigured, create_plan, discover_tasks, verify_task
 from .policy import evaluate_action, inspect_page_for_handoff
+from .site_discovery import scan_task_pages
 from .vault import VaultNotConfigured, decrypt_text, encrypt_text
 
 REPO_DIR = Path(__file__).resolve().parents[2]
@@ -108,7 +109,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="ANTON AI AGENT",
-    version="0.4.0",
+    version="0.5.0",
     description="Local-first website task agent with visible browser snapshots, task history, and evidence checks.",
     lifespan=lifespan,
 )
@@ -150,7 +151,7 @@ async def home():
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "service": "ANTON AI AGENT", "version": "0.4.0"}
+    return {"status": "ok", "service": "ANTON AI AGENT", "version": "0.5.0"}
 
 
 @app.get("/api/sites")
@@ -210,7 +211,7 @@ async def get_screenshot(session_id: str):
 @app.post("/api/sessions/{session_id}/discover")
 async def discover_page_tasks(session_id: str):
     try:
-        snapshot = await browser.snapshot(session_id)
+        snapshot = await scan_task_pages(browser, session_id, max_pages=6)
         result = await discover_tasks(snapshot)
         return {
             "url": snapshot.get("url", ""),
@@ -218,6 +219,8 @@ async def discover_page_tasks(session_id: str):
             "summary": result.summary,
             "tasks": [item.model_dump() for item in result.tasks],
             "count": len(result.tasks),
+            "pages_scanned": snapshot.get("pages_scanned", 1),
+            "candidate_pages": snapshot.get("candidate_pages", []),
         }
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
