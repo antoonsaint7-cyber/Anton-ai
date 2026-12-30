@@ -183,6 +183,17 @@ class BrowserManager:
                     raise BrowserInputError("The requested field was not found.")
                 await locator.fill(value)
                 return {"ok": True, "message": "Field filled."}
+            if action == "upload":
+                if not selector:
+                    raise BrowserInputError("A CSS selector is required for upload.")
+                locator = page.locator(selector).first
+                if await locator.count() == 0:
+                    raise BrowserInputError("The requested upload field was not found.")
+                input_type = await locator.get_attribute("type")
+                if (await locator.evaluate("(e) => e.tagName")) != "INPUT" or input_type != "file":
+                    raise BrowserInputError("Files can only be uploaded to an input[type=file] element.")
+                await locator.set_input_files(value)
+                return {"ok": True, "message": "Screenshot file attached to the page."}
             raise BrowserInputError("Unsupported browser action.")
 
     async def close(self, session_id: str) -> None:
