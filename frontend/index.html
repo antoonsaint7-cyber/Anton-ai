@@ -21,6 +21,13 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--accent);co
 .viewport{height:min(62vh,570px);min-height:250px;display:grid;place-items:center;padding:8px}
 .viewport img{width:100%;height:100%;object-fit:contain}.empty{color:var(--muted);text-align:center;padding:25px;font-size:13px}
 .browserfoot{padding:8px 13px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+dialog{width:min(420px,calc(100% - 28px));border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);padding:20px}
+dialog::backdrop{background:#020617cc}
+.credentials-form{display:grid;gap:12px}
+.credentials-form label{display:grid;gap:6px;font-size:13px;color:var(--muted)}
+.credentials-form input{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:#0b1324;color:var(--text);font:inherit}
+.credentials-actions{display:flex;justify-content:flex-end;gap:8px}
+.credentials-actions .secondary{background:#26344c;color:var(--text)}
 @media(max-width:600px){main{padding:9px}.messages{max-height:45vh}.msg{max-width:96%}.composer{padding:9px}.composer button{padding:11px}.viewport{height:48vh}}
 </style></head>
 <body>
@@ -38,6 +45,15 @@ button{border:0;border-radius:10px;padding:12px 17px;background:var(--accent);co
 <div class="viewport"><div class="empty" id="empty">هتظهر هنا معاينة المتصفح أثناء تنفيذ الوكيل.</div><img id="screen" alt="معاينة المتصفح" hidden></div>
 <div class="browserfoot" id="browserStatus">المعاينة تتحدث تلقائياً أثناء التشغيل.</div>
 </section>
+<dialog id="credentialsDialog">
+<form class="credentials-form" id="credentialsForm">
+<strong>حفظ بيانات دخول الموقع</strong>
+<div class="meta">البيانات هتتشفّر محلياً ومش هتتبعت إلى Gemini.</div>
+<label>اسم المستخدم أو البريد<input id="credentialUsername" autocomplete="username" maxlength="320"></label>
+<label>كلمة المرور<input id="credentialPassword" type="password" autocomplete="current-password" maxlength="2048"></label>
+<div class="credentials-actions"><button class="secondary" type="button" id="cancelCredentials">إلغاء</button><button type="submit" id="saveCredentials">حفظ مشفّر</button></div>
+</form>
+</dialog>
 </main>
 <script>
 let activeSession=null,activeSiteId=null,activeTaskId=null,poller=null,busy=false,lastDiscovery=[];
@@ -50,7 +66,7 @@ async function startPreview(siteId){const r=await api("/api/sites/"+siteId+"/sta
 async function discover(){if(!activeSession)return;el("browserStatus").textContent="الوكيل بيفحص الصفحة ويدور على عروض مهام...";const d=await api("/api/sessions/"+activeSession+"/discover",{method:"POST"});lastDiscovery=d.tasks||[];if(!lastDiscovery.length){addMessage("فحصت "+(d.pages_scanned||1)+" صفحة من الموقع: "+d.summary+"\nلو صفحة المهام مش ضمن الصفحات اللي اتفحصت، ابعتلي رابطها مباشرة.");return;}let out="لقيت "+lastDiscovery.length+" مهمة ظاهرة بعد فحص "+(d.pages_scanned||1)+" صفحة في الموقع:\n";lastDiscovery.forEach((t,i)=>{out+="\n"+(i+1)+") "+t.title+"\n"+t.description+"\nالنوع: "+t.category+(t.requires_account?" — قد تحتاج حساب":"")+(t.needs_human_check?" — تحتاج مراجعة بشرية":"");});out+="\n\nاكتب مثلاً: نفّذ المهمة رقم 1. هراجع شروطها قبل أي إجراء حساس.";addMessage(out);el("browserStatus").textContent="اكتشاف المهام انتهى — "+lastDiscovery.length+" مهمة ظاهرة.";}
 async function runPlan(plan){activeTaskId=plan.task_id;addMessage("خطة التنفيذ: "+plan.summary+"\nعدد الخطوات: "+plan.steps.length+"\nهبدأ تنفيذ الخطوات الآمنة بالترتيب. أي خطوة حساسة هطلب موافقتك قبلها.");for(let i=0;i<plan.steps.length;i++){const step=plan.steps[i];addMessage("جاري تنفيذ الخطوة "+(i+1)+"/"+plan.steps.length+": "+step.explanation);let result=await api("/api/sessions/"+activeSession+"/execute",{method:"POST",body:JSON.stringify({...step,task_id:activeTaskId})});if(result.needs_approval){const yes=confirm(result.reason+"\n\nهل توافق على تنفيذ هذه الخطوة؟");if(!yes){await api("/api/tasks/"+activeTaskId+"/cancel",{method:"POST"});addMessage("وقفت التنفيذ لأنك لم توافق على الخطوة الحساسة.");return;}result=await api("/api/sessions/"+activeSession+"/execute",{method:"POST",body:JSON.stringify({...step,approved:true,task_id:activeTaskId})});}if(!result.ok){addMessage("الوكيل وقف: "+(result.message||result.reason||"الخطوة لم تنجح"));return;}await refreshBrowser();if(result.handoff_to_user){addMessage("محتاج تدخلك في الموقع: "+result.reason+"\nكمّل التحقق بنفسك، وبعدها ابعتلي أكمل.");return;}}
 addMessage("خلص تنفيذ الخطوات المقترحة. هتحقق دلوقتي من النتيجة الظاهرة.");try{const v=await api("/api/tasks/"+activeTaskId+"/verify",{method:"POST"});addMessage("نتيجة التحقق: "+v.status+"\n"+v.verification.summary+(v.evidence_url?"\nتم حفظ لقطة دليل للمهمة.":""));}catch(e){addMessage("تعذر التحقق من الإنجاز: "+e.message);}await refreshBrowser();}
-async function handle(text){const urlMatch=text.match(/https?:\/\/[^\s]+/i);if(urlMatch){const url=urlMatch[0].replace(/[),.،]+$/,"");addMessage("بفتح الموقع: "+url);const site=await api("/api/sites",{method:"POST",body:JSON.stringify({label:"موقع مضاف من المحادثة",url,username:"",password:""})});await startPreview(site.id);addMessage("الموقع اتفتح في نافذة المتصفح. بفحصه تلقائياً لاكتشاف المهام.");await discover();return;}
+async function handle(text){if(/احفظ بيانات الدخول|حفظ بيانات الدخول|سجل بيانات الدخول/.test(text)){if(!activeSiteId){addMessage("افتح الموقع الأول، وبعدها اطلب حفظ بيانات الدخول.");return;}el("credentialsDialog").showModal();return;}const urlMatch=text.match(/https?:\/\/[^\s]+/i);if(urlMatch){const url=urlMatch[0].replace(/[),.،]+$/,"");addMessage("بفتح الموقع: "+url);const site=await api("/api/sites",{method:"POST",body:JSON.stringify({label:"موقع مضاف من المحادثة",url,username:"",password:""})});await startPreview(site.id);addMessage("الموقع اتفتح في نافذة المتصفح. بفحصه تلقائياً لاكتشاف المهام.");await discover();return;}
 if(!activeSession){addMessage("ابعت رابط الموقع الأول عشان أفتحه في نافذة المتصفح.");return;}
 if(/اكتشف|دور على المهام|المهام المتاحة|افحص المهام|scan tasks/i.test(text)){await discover();return;}
 const number=text.match(/(?:مهمة|المهمة)\s*(?:رقم\s*)?(\d+)/i);let taskText=text;
@@ -61,5 +77,7 @@ if(plan.user_handoff&&plan.user_handoff.length){addMessage("قبل التنفي�
 if(!plan.steps||!plan.steps.length){addMessage("مش هبدأ تنفيذ لأن النموذج لم يحدد خطوات آمنة قابلة للتنفيذ من الصفحة الحالية. وضّح المطلوب أو افتح صفحة المهمة مباشرة.");return;}
 await runPlan(plan);}
 async function send(){const value=el("prompt").value.trim();if(!value||busy)return;el("prompt").value="";addMessage(value,"user");setBusy(true);try{await handle(value);}catch(e){addMessage("حصل خطأ: "+e.message);el("browserStatus").textContent="توقف بسبب خطأ.";}finally{setBusy(false);}}
+el("credentialsForm").addEventListener("submit",async e=>{e.preventDefault();const username=el("credentialUsername").value.trim();const password=el("credentialPassword").value;if(!username&&!password){addMessage("اكتب اسم المستخدم أو كلمة المرور قبل الحفظ.");return;}el("saveCredentials").disabled=true;try{await api("/api/sites/"+activeSiteId+"/credentials",{method:"PUT",body:JSON.stringify({username,password})});el("credentialsDialog").close();el("credentialUsername").value="";el("credentialPassword").value="";addMessage("تم حفظ بيانات الدخول مشفّرة محلياً. مش هتتبعت إلى Gemini، وأي استخدام لها هيحتاج موافقتك.");}catch(err){addMessage("تعذر حفظ بيانات الدخول: "+err.message);}finally{el("saveCredentials").disabled=false;}});
+el("cancelCredentials").onclick=()=>el("credentialsDialog").close();
 el("send").onclick=send;el("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}});
 </script></body></html>
