@@ -187,12 +187,12 @@ async def add_site(payload: SiteCreate):
 
 @app.put("/api/sites/{site_id}/credentials")
 async def update_site_credentials(site_id: int, payload: CredentialsUpdate):
-    get_site(site_id)
+    site = get_site(site_id)
     if not payload.username.strip() and not payload.password:
         raise HTTPException(status_code=400, detail="Enter a username or password before saving.")
     try:
-        username_cipher = encrypt_text(payload.username.strip())
-        password_cipher = encrypt_text(payload.password)
+        username_cipher = encrypt_text(payload.username.strip()) if payload.username.strip() else site["username_cipher"]
+        password_cipher = encrypt_text(payload.password) if payload.password else site["password_cipher"]
     except VaultNotConfigured as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     with db() as conn:
