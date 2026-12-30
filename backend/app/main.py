@@ -344,7 +344,7 @@ async def execute_step(session_id: str, payload: ActionRequest):
             with db() as conn:
                 conn.execute(
                     """UPDATE tasks SET status=?,after_snapshot=?,evidence_path=?,
-                       updated_at=CURRENT_TIMESTAMP WHERE task_id=?""",
+                       updated_at=CURRENT_TIMESTAMP WHERE task_id=? AND status != 'cancelled'""",
                     (next_status, json.dumps(after, ensure_ascii=False), evidence_path, payload.task_id),
                 )
                 add_task_event(conn, payload.task_id, "step_executed", {
@@ -381,6 +381,8 @@ async def cancel_task(task_id: str):
 @app.post("/api/tasks/{task_id}/verify")
 async def verify_task_completion(task_id: str):
     task = get_task(task_id)
+    if task["status"] == "cancelled":
+        raise HTTPException(status_code=409, detail="Cancelled tasks cannot be verified. Create a new plan.")
     try:
         snapshot = await browser.snapshot(task["session_id"])
         verification = await verify_task(
