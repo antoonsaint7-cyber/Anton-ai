@@ -1,93 +1,64 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>ANTON AI AGENT</title>
-  <style>
-    :root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--panel2:#18233b;--line:#273650;--text:#edf3ff;--muted:#9aabc4;--accent:#72a7ff;--good:#47c99a;--warn:#f3bd62}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Segoe UI",sans-serif}
-    header{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);background:#0e1527}
-    .brand{font-weight:800;letter-spacing:.08em}.brand span{color:var(--accent)}.status{font-size:12px;color:var(--good)}
-    main{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;padding:16px;max-width:1600px;margin:auto}
-    .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
-    h2{font-size:16px;margin:0 0 13px}h3{font-size:14px;margin:18px 0 9px;color:#d8e5fb}
-    label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
-    input,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:#0b1324;color:var(--text);outline:none}
-    input:focus,textarea:focus{border-color:var(--accent)}button{border:0;border-radius:9px;padding:10px 13px;background:var(--accent);color:#071326;font-weight:700;cursor:pointer}
-    button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}button:disabled{opacity:.45;cursor:not-allowed}
-    .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.site{padding:10px;border:1px solid var(--line);border-radius:9px;margin-top:8px;display:flex;gap:8px;align-items:center;justify-content:space-between}
-    .site small{display:block;color:var(--muted);word-break:break-all;margin-top:3px}.site button{flex:0 0 auto;padding:8px 10px}
-    .workspace{display:grid;grid-template-rows:auto minmax(330px,1fr) auto;gap:14px;min-height:calc(100vh - 100px)}
-    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px}.toolbar small{color:var(--muted)}
-    .browser{background:#050914;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-height:350px}
-    .browserbar{height:38px;display:flex;align-items:center;padding:0 12px;background:#111b30;color:var(--muted);font-size:12px;direction:ltr;overflow:hidden}
-    .browserbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .viewport{flex:1;display:grid;place-items:center;padding:8px;min-height:300px}.viewport img{max-width:100%;max-height:70vh;object-fit:contain;border-radius:5px}.empty{color:var(--muted);text-align:center;padding:30px}
-    .bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.8fr);gap:14px}
-    .steps{display:grid;gap:8px}.step{padding:10px;border:1px solid var(--line);border-radius:9px;background:#0d1629}.step p{margin:5px 0;color:var(--muted);font-size:12px}.step button{margin-top:8px}
-    pre{white-space:pre-wrap;word-break:break-word;max-height:230px;overflow:auto;color:#b8c8df;font-size:11px;background:#0b1324;padding:10px;border-radius:9px}
-    #message{font-size:12px;color:var(--warn);min-height:18px;margin-top:8px}
-    @media(max-width:900px){main{grid-template-columns:1fr}.workspace{min-height:650px}.bottom{grid-template-columns:1fr}.viewport img{max-height:55vh}}
-  </style>
-</head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ANTON AI AGENT</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--line:#273650;--text:#edf3ff;--muted:#9aabc4;--accent:#72a7ff;--good:#47c99a;--warn:#f3bd62}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Segoe UI",sans-serif}
+header{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:#0e1527}.brand{font-weight:800;letter-spacing:.06em}.brand span{color:var(--accent)}#connection{font-size:12px;color:var(--good)}
+main{max-width:1050px;margin:0 auto;padding:18px;display:grid;gap:14px}
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-height:390px}
+.chathead{padding:14px 16px;border-bottom:1px solid var(--line);font-weight:700}
+.messages{padding:16px;display:flex;flex-direction:column;gap:10px;min-height:270px;max-height:48vh;overflow:auto}
+.msg{max-width:88%;padding:11px 13px;border-radius:13px;white-space:pre-wrap;line-height:1.55;font-size:14px}
+.user{align-self:flex-start;background:#20365a}.agent{align-self:flex-end;background:#19253a;border:1px solid var(--line)}.meta{font-size:11px;color:var(--muted);margin-bottom:4px}
+.composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);align-items:end}.composer textarea{flex:1;resize:vertical;min-height:48px;max-height:130px;padding:12px;border:1px solid var(--line);border-radius:11px;background:#0b1324;color:var(--text);font:inherit}
+button{border:0;border-radius:10px;padding:12px 17px;background:var(--accent);color:#071326;font-weight:700;cursor:pointer}button:disabled{opacity:.45}
+.browser{background:#050914;border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.browserhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;background:#111b30;border-bottom:1px solid var(--line)}
+.browserhead strong{font-size:13px}.browserhead span{font-size:11px;color:var(--muted);direction:ltr;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.viewport{height:min(62vh,570px);min-height:250px;display:grid;place-items:center;padding:8px}
+.viewport img{width:100%;height:100%;object-fit:contain}.empty{color:var(--muted);text-align:center;padding:25px;font-size:13px}
+.browserfoot{padding:8px 13px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+@media(max-width:600px){main{padding:9px}.messages{max-height:45vh}.msg{max-width:96%}.composer{padding:9px}.composer button{padding:11px}.viewport{height:48vh}}
+</style></head>
 <body>
-<header><div class="brand">ANTON <span>AI AGENT</span></div><div class="status" id="status">● جاهز للتشغيل المحلي</div></header>
+<header><div class="brand">ANTON <span>AI AGENT</span></div><div id="connection">● جاهز للمحادثة</div></header>
 <main>
-  <aside class="panel">
-    <h2>المواقع والحسابات</h2>
-    <form id="siteForm">
-      <label>اسم الموقع</label><input id="label" required placeholder="مثال: موقع المهام">
-      <label>رابط الموقع</label><input id="url" type="url" required placeholder="https://example.com">
-      <label>اسم المستخدم أو البريد</label><input id="username" autocomplete="username">
-      <label>كلمة المرور</label><input id="password" type="password" autocomplete="new-password">
-      <button style="width:100%;margin-top:12px" type="submit">حفظ الموقع بشكل مشفر</button>
-    </form>
-    <div id="message"></div>
-    <h3>المواقع المحفوظة</h3><div id="sites"></div>
-    <h3>تعليمات الأمان</h3>
-    <small style="color:var(--muted);line-height:1.7;display:block">بيانات الدخول تُشفّر محلياً. الوكيل لا يتجاوز CAPTCHA أو رموز التحقق. التسجيل والإرسال والنشر وأي خطوة حساسة تتطلب موافقتك.</small>
-  </aside>
-  <section class="workspace">
-    <div class="toolbar">
-      <div><h2 style="margin:0">المتصفح الداخلي</h2><small id="pageTitle">اختر موقعاً لبدء جلسة المتصفح</small></div>
-      <button class="secondary" id="refresh" disabled>تحديث العرض</button>
-    </div>
-    <div class="browser">
-      <div class="browserbar"><span id="currentUrl">No active browser session</span></div>
-      <div class="viewport"><div class="empty" id="empty">ستظهر هنا لقطات شاشة متتابعة للمتصفح، وتتحدث المعاينة تقريباً كل ثانيتين.</div><img id="screen" alt="عرض المتصفح" hidden></div>
-    </div>
-    <div class="bottom">
-      <div class="panel">
-        <h2>اطلب من الوكيل تنفيذ مهمة</h2>
-        <textarea id="task" rows="3" placeholder="مثال: اقرأ قائمة المهام المتاحة وحدد المهام التي يمكن تنفيذها..."></textarea>
-        <button id="plan" style="margin-top:10px" disabled>حلّل المهمة واعرض خطة التنفيذ</button>
-        <div id="steps" class="steps" style="margin-top:12px"></div>
-      </div>
-      <div class="panel">
-        <h2>قراءة الصفحة وسجل النشاط</h2>
-        <pre id="pageText">لم يتم فتح موقع بعد.</pre>
-        <pre id="log">سجل النشاط سيظهر هنا.</pre>
-      </div>
-    </div>
-  </section>
+<section class="chat">
+<div class="chathead">محادثتك مع ANTON</div>
+<div class="messages" id="messages">
+<div class="msg agent">أهلاً! ابعتلي رابط الموقع أو اكتبلي عايز تعمل إيه. هفتح الموقع، وأفحص الصفحة لاكتشاف المهام الظاهرة تلقائياً، وبعدها تقدر تطلب مني تنفيذ مهمة. نافذة المتصفح تحت المحادثة هتعرض اللي بيحصل.</div>
+</div>
+<div class="composer"><textarea id="prompt" rows="2" placeholder="اكتب أمرك هنا... مثال: افتح موقع المهام وافحص المهام المتاحة"></textarea><button id="send">إرسال</button></div>
+</section>
+<section class="browser">
+<div class="browserhead"><strong id="pageTitle">نافذة المتصفح المستخدمة بواسطة الوكيل</strong><span id="currentUrl">لا يوجد موقع مفتوح</span></div>
+<div class="viewport"><div class="empty" id="empty">هتظهر هنا معاينة المتصفح أثناء تنفيذ الوكيل.</div><img id="screen" alt="معاينة المتصفح" hidden></div>
+<div class="browserfoot" id="browserStatus">المعاينة تتحدث تلقائياً أثناء التشغيل.</div>
+</section>
 </main>
 <script>
-let activeSession=null, activeTaskId=null, poller=null, runCancelled=false;
+let activeSession=null,activeSiteId=null,activeTaskId=null,poller=null,busy=false,lastDiscovery=[];
 const el=id=>document.getElementById(id);
-function log(message){el("log").textContent=new Date().toLocaleTimeString()+" — "+message+"\n"+el("log").textContent;}
-function say(message){el("message").textContent=message;}
-async function api(path,options={}){const response=await fetch(path,{headers:{"Content-Type":"application/json",...(options.headers||{})},...options});let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.detail||"Request failed");return data;}
-async function loadSites(){const sites=await api("/api/sites");el("sites").innerHTML="";for(const site of sites){const div=document.createElement("div");div.className="site";const info=document.createElement("div");const name=document.createElement("strong");name.textContent=site.label;const url=document.createElement("small");url.textContent=site.url;info.append(name,url);const button=document.createElement("button");button.textContent="فتح";button.onclick=()=>startSite(site.id);div.append(info,button);el("sites").append(div);}}
-el("siteForm").onsubmit=async event=>{event.preventDefault();say("جارٍ حفظ بيانات الموقع...");try{await api("/api/sites",{method:"POST",body:JSON.stringify({label:el("label").value,url:el("url").value,username:el("username").value,password:el("password").value})});el("password").value="";say("تم حفظ الموقع.");log("تمت إضافة موقع جديد.");await loadSites();}catch(error){say(error.message);}};
-async function startSite(id){say("جارٍ فتح المتصفح...");try{const result=await api("/api/sites/"+id+"/start",{method:"POST"});activeSession=result.session_id;el("plan").disabled=false;el("refresh").disabled=false;el("empty").hidden=true;el("screen").hidden=false;el("pageTitle").textContent=result.snapshot.title||"صفحة مفتوحة";el("currentUrl").textContent=result.snapshot.url;el("pageText").textContent=result.snapshot.text;log("تم فتح الموقع في جلسة المتصفح.");await refreshView();if(poller)clearInterval(poller);poller=setInterval(refreshView,1800);say("");}catch(error){say(error.message);}}
-async function refreshView(){if(!activeSession)return;try{const snap=await api("/api/sessions/"+activeSession+"/snapshot");el("currentUrl").textContent=snap.url;el("pageTitle").textContent=snap.title||"صفحة مفتوحة";el("pageText").textContent=snap.text;el("screen").src="/api/sessions/"+activeSession+"/screenshot?t="+Date.now();}catch(error){log(error.message);}}
-el("refresh").onclick=refreshView;
-el("plan").onclick=async()=>{if(!activeSession)return;el("steps").textContent="جارٍ تحليل المهمة والصفحة...";try{const plan=await api("/api/sessions/"+activeSession+"/plan",{method:"POST",body:JSON.stringify({task:el("task").value})});activeTaskId=plan.task_id;el("steps").innerHTML="";const summary=document.createElement("p");summary.textContent=plan.summary;el("steps").append(summary);if(plan.success_checks&&plan.success_checks.length){const checks=document.createElement("p");checks.style.color="var(--muted)";checks.textContent="شروط النجاح: "+plan.success_checks.join("؛ ");el("steps").append(checks);}const runAll=document.createElement("button");runAll.textContent="تشغيل الخطوات بالترتيب";runAll.style.marginTop="8px";runAll.disabled=plan.user_handoff&&plan.user_handoff.length>0;runAll.onclick=()=>runPlan(plan.steps,runAll);el("steps").append(runAll);const stopAll=document.createElement("button");stopAll.className="secondary";stopAll.textContent="إيقاف التنفيذ";stopAll.style.marginInlineStart="8px";stopAll.disabled=true;stopAll.onclick=async()=>{runCancelled=true;stopAll.disabled=true;try{await api("/api/tasks/"+activeTaskId+"/cancel",{method:"POST"});log("تم إرسال طلب إيقاف المهمة.");}catch(error){log("تعذر تسجيل الإيقاف: "+error.message);}};el("steps").append(stopAll);plan.steps.forEach((step,index)=>{const card=document.createElement("div");card.className="step";const title=document.createElement("strong");title.textContent=(index+1)+". "+step.action;const detail=document.createElement("p");detail.textContent=step.explanation+" | "+step.selector;const run=document.createElement("button");run.className="secondary";run.textContent="تنفيذ الخطوة";run.onclick=()=>runStep(step);card.append(title,detail,run);el("steps").append(card);});if(plan.user_handoff.length){const handoff=document.createElement("p");handoff.style.color="var(--warn)";handoff.textContent="مطلوب تدخلك: "+plan.user_handoff.join(" — ");el("steps").append(handoff);}const verify=document.createElement("button");verify.textContent="تحقّق من إنجاز المهمة";verify.style.marginTop="10px";verify.onclick=verifyTask;el("steps").append(verify);log("تم إعداد خطة بها "+plan.steps.length+" خطوة.");}catch(error){el("steps").textContent=error.message;log("فشل التخطيط: "+error.message);}};
-async function runStep(step,approved=false){try{const result=await api("/api/sessions/"+activeSession+"/execute",{method:"POST",body:JSON.stringify({...step,approved,task_id:activeTaskId||""})});if(result.needs_approval){if(confirm(result.reason+"\n\nهل توافق على تنفيذ هذه الخطوة؟"))return runStep(step,true);log("تم إيقاف التنفيذ لحين الموافقة.");return false;}log(result.message||"تم تنفيذ الخطوة.");await refreshView();if(result.handoff_to_user){log(result.reason||"تحتاج الصفحة إلى تدخلك البشري؛ تم إيقاف التنفيذ.");return false;}return true;}catch(error){log("تعذر تنفيذ الخطوة: "+error.message);return false;}}
-async function runPlan(steps,button){if(!activeSession||!activeTaskId)return;runCancelled=false;button.disabled=true;const stopButton=button.parentElement.querySelector("button.secondary");if(stopButton)stopButton.disabled=false;for(let i=0;i<steps.length;i++){if(runCancelled){log("تم إيقاف سلسلة التنفيذ بناءً على طلبك.");break;}log("تنفيذ الخطوة "+(i+1)+" من "+steps.length);const ok=await runStep(steps[i]);if(runCancelled){log("توقف التنفيذ بناءً على طلبك.");break;}if(!ok){log("توقف التنفيذ عند الخطوة "+(i+1)+"؛ راجع السبب قبل المتابعة.");break;}}if(!runCancelled)log("انتهت الخطوات المقترحة. لم تُعلن المهمة مكتملة بعد؛ شغّل التحقق من الإنجاز.");button.disabled=false;if(stopButton)stopButton.disabled=true;}
-async function verifyTask(){if(!activeTaskId)return;log("جارٍ التحقق من شروط الإنجاز...");try{const result=await api("/api/tasks/"+activeTaskId+"/verify",{method:"POST"});const box=document.createElement("div");box.className="step";const heading=document.createElement("strong");heading.textContent=result.status==="completed"?"تم التحقق من الإنجاز":result.status==="needs_user"?"المهمة تحتاج تدخلك":"لم يثبت اكتمال المهمة";const body=document.createElement("p");body.textContent=result.verification.summary;box.append(heading,body);if(result.verification.evidence&&result.verification.evidence.length){const evidence=document.createElement("p");evidence.textContent="الدليل: "+result.verification.evidence.join(" | ");box.append(evidence);}const link=document.createElement("a");link.href=result.evidence_url;link.textContent="عرض لقطة الشاشة المحفوظة";link.target="_blank";box.append(link);el("steps").append(box);log("حالة التحقق: "+result.status);}catch(error){log("تعذر التحقق: "+error.message);}}
-loadSites().catch(error=>say(error.message));
-</script>
-</body>
-</html>
+async function api(path,options={}){const r=await fetch(path,{headers:{"Content-Type":"application/json",...(options.headers||{})},...options});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.detail||"تعذر تنفيذ الطلب");return d;}
+function addMessage(text,who="agent"){const box=document.createElement("div");box.className="msg "+who;box.textContent=text;el("messages").append(box);el("messages").scrollTop=el("messages").scrollHeight;}
+function setBusy(v){busy=v;el("send").disabled=v;el("prompt").disabled=v;el("connection").textContent=v?"● الوكيل يعمل الآن":"● جاهز للمحادثة";}
+async function refreshBrowser(){if(!activeSession)return;try{const s=await api("/api/sessions/"+activeSession+"/snapshot");el("currentUrl").textContent=s.url;el("pageTitle").textContent=s.title||"نافذة المتصفح المستخدمة بواسطة الوكيل";el("screen").src="/api/sessions/"+activeSession+"/screenshot?t="+Date.now();el("empty").hidden=true;el("screen").hidden=false;}catch(e){el("browserStatus").textContent=e.message;}}
+async function startPreview(siteId){const r=await api("/api/sites/"+siteId+"/start",{method:"POST"});activeSession=r.session_id;activeSiteId=siteId;el("currentUrl").textContent=r.snapshot.url;el("pageTitle").textContent=r.snapshot.title||"المتصفح";el("empty").hidden=true;el("screen").hidden=false;await refreshBrowser();if(poller)clearInterval(poller);poller=setInterval(refreshBrowser,1300);}
+async function discover(){if(!activeSession)return;el("browserStatus").textContent="الوكيل بيفحص الصفحة ويدور على عروض مهام...";const d=await api("/api/sessions/"+activeSession+"/discover",{method:"POST"});lastDiscovery=d.tasks||[];if(!lastDiscovery.length){addMessage("فحصت الصفحة: "+d.summary+"\nلو المهام موجودة في صفحة تانية، ابعتلي اسم أو رابط صفحة المهام.");return;}let out="لقيت "+lastDiscovery.length+" مهمة ظاهرة في الموقع:\n";lastDiscovery.forEach((t,i)=>{out+="\n"+(i+1)+") "+t.title+"\n"+t.description+"\nالنوع: "+t.category+(t.requires_account?" — قد تحتاج حساب":"")+(t.needs_human_check?" — تحتاج مراجعة بشرية":"");});out+="\n\nاكتب مثلاً: نفّذ المهمة رقم 1. هراجع شروطها قبل أي إجراء حساس.";addMessage(out);el("browserStatus").textContent="اكتشاف المهام انتهى — "+lastDiscovery.length+" مهمة ظاهرة.";}
+async function runPlan(plan){activeTaskId=plan.task_id;addMessage("خطة التنفيذ: "+plan.summary+"\nعدد الخطوات: "+plan.steps.length+"\nهبدأ تنفيذ الخطوات الآمنة بالترتيب. أي خطوة حساسة هطلب موافقتك قبلها.");for(let i=0;i<plan.steps.length;i++){const step=plan.steps[i];addMessage("جاري تنفيذ الخطوة "+(i+1)+"/"+plan.steps.length+": "+step.explanation);let result=await api("/api/sessions/"+activeSession+"/execute",{method:"POST",body:JSON.stringify({...step,task_id:activeTaskId})});if(result.needs_approval){const yes=confirm(result.reason+"\n\nهل توافق على تنفيذ هذه الخطوة؟");if(!yes){await api("/api/tasks/"+activeTaskId+"/cancel",{method:"POST"});addMessage("وقفت التنفيذ لأنك لم توافق على الخطوة الحساسة.");return;}result=await api("/api/sessions/"+activeSession+"/execute",{method:"POST",body:JSON.stringify({...step,approved:true,task_id:activeTaskId})});}if(!result.ok){addMessage("الوكيل وقف: "+(result.message||result.reason||"الخطوة لم تنجح"));return;}await refreshBrowser();if(result.handoff_to_user){addMessage("محتاج تدخلك في الموقع: "+result.reason+"\nكمّل التحقق بنفسك، وبعدها ابعتلي أكمل.");return;}}
+addMessage("خلص تنفيذ الخطوات المقترحة. هتحقق دلوقتي من النتيجة الظاهرة.");try{const v=await api("/api/tasks/"+activeTaskId+"/verify",{method:"POST"});addMessage("نتيجة التحقق: "+v.status+"\n"+v.verification.summary+(v.evidence_url?"\nتم حفظ لقطة دليل للمهمة.":""));}catch(e){addMessage("تعذر التحقق من الإنجاز: "+e.message);}await refreshBrowser();}
+async function handle(text){const urlMatch=text.match(/https?:\/\/[^\s]+/i);if(urlMatch){const url=urlMatch[0].replace(/[),.،]+$/,"");addMessage("بفتح الموقع: "+url);const site=await api("/api/sites",{method:"POST",body:JSON.stringify({label:"موقع مضاف من المحادثة",url,username:"",password:""})});await startPreview(site.id);addMessage("الموقع اتفتح في نافذة المتصفح. بفحصه تلقائياً لاكتشاف المهام.");await discover();return;}
+if(!activeSession){addMessage("ابعت رابط الموقع الأول عشان أفتحه في نافذة المتصفح.");return;}
+if(/اكتشف|دور على المهام|المهام المتاحة|افحص المهام|scan tasks/i.test(text)){await discover();return;}
+const number=text.match(/(?:مهمة|المهمة)\s*(?:رقم\s*)?(\d+)/i);let taskText=text;
+if(number&&lastDiscovery[Number(number[1])-1]){const t=lastDiscovery[Number(number[1])-1];taskText="راجع إمكانية تنفيذ المهمة التالية على الصفحة الحالية: "+t.title+" — "+t.description+"\nالنص الظاهر: "+t.source_text;}
+el("browserStatus").textContent="الوكيل بيحلل طلبك وبيجهز التنفيذ...";
+const plan=await api("/api/sessions/"+activeSession+"/plan",{method:"POST",body:JSON.stringify({task:taskText})});
+if(plan.user_handoff&&plan.user_handoff.length){addMessage("قبل التنفيذ فيه خطوة محتاجة تدخلك: "+plan.user_handoff.join(" — "));return;}
+await runPlan(plan);}
+async function send(){const value=el("prompt").value.trim();if(!value||busy)return;el("prompt").value="";addMessage(value,"user");setBusy(true);try{await handle(value);}catch(e){addMessage("حصل خطأ: "+e.message);el("browserStatus").textContent="توقف بسبب خطأ.";}finally{setBusy(false);}}
+el("send").onclick=send;el("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}});
+</script></body></html>
