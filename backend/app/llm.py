@@ -59,7 +59,9 @@ async def create_plan(task: str, snapshot: dict) -> TaskPlan:
         "account creation, final submission, payment, message sending, or terms acceptance in user_handoff. "
         "For credential fields, use the literal value $site.username or $site.password only; the secrets "
         "are resolved locally and are never sent to you. Define success_checks as observable results, "
-        "not actions. Return only the schema requested.\n\n"
+        "not actions. If the user asks to upload a screenshot and a file input is visible, plan a screenshot "
+        "step followed by an upload step using the literal value $task.screenshot. Never invent local file paths. "
+        "Return only the schema requested.\n\n"
         f"USER TASK:\n{task[:3000]}\n\nPAGE SNAPSHOT:\n{page_context}"
     )
     response = await client.aio.models.generate_content(
