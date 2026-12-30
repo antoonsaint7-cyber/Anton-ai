@@ -58,6 +58,7 @@ if(number&&lastDiscovery[Number(number[1])-1]){const t=lastDiscovery[Number(numb
 el("browserStatus").textContent="الوكيل بيحلل طلبك وبيجهز التنفيذ...";
 const plan=await api("/api/sessions/"+activeSession+"/plan",{method:"POST",body:JSON.stringify({task:taskText})});
 if(plan.user_handoff&&plan.user_handoff.length){addMessage("قبل التنفيذ فيه خطوة محتاجة تدخلك: "+plan.user_handoff.join(" — "));return;}
+if(!plan.steps||!plan.steps.length){addMessage("مش هبدأ تنفيذ لأن النموذج لم يحدد خطوات آمنة قابلة للتنفيذ من الصفحة الحالية. وضّح المطلوب أو افتح صفحة المهمة مباشرة.");return;}
 await runPlan(plan);}
 async function send(){const value=el("prompt").value.trim();if(!value||busy)return;el("prompt").value="";addMessage(value,"user");setBusy(true);try{await handle(value);}catch(e){addMessage("حصل خطأ: "+e.message);el("browserStatus").textContent="توقف بسبب خطأ.";}finally{setBusy(false);}}
 el("send").onclick=send;el("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}});
