@@ -64,14 +64,18 @@ class BrowserManager:
         safe_url = validate_http_url(url)
         chromium = await self._browser_type()
         browser = await chromium.launch(headless=True)
-        context = await browser.new_context(
-            viewport={"width": 1365, "height": 900},
-            device_scale_factor=1,
-            locale="en-US",
-        )
-        page = await context.new_page()
-        page.set_default_timeout(12000)
-        await page.goto(safe_url, wait_until="domcontentloaded", timeout=45000)
+        try:
+            context = await browser.new_context(
+                viewport={"width": 1365, "height": 900},
+                device_scale_factor=1,
+                locale="en-US",
+            )
+            page = await context.new_page()
+            page.set_default_timeout(12000)
+            await page.goto(safe_url, wait_until="domcontentloaded", timeout=45000)
+        except Exception:
+            await browser.close()
+            raise
         session_id = str(uuid.uuid4())
         session = BrowserSession(
             session_id=session_id,
