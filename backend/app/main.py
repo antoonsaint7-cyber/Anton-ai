@@ -21,7 +21,9 @@ from .vault import VaultNotConfigured, decrypt_text, encrypt_text
 REPO_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(REPO_DIR / ".env")
 DB_PATH = Path(os.getenv("ANTON_DB_PATH", str(REPO_DIR / "data" / "anton.db")))
-FRONTEND_FILE = REPO_DIR.parent / "frontend" / "index.html"
+if not DB_PATH.is_absolute():
+    DB_PATH = (REPO_DIR / DB_PATH).resolve()
+FRONTEND_FILE = REPO_DIR / "frontend" / "index.html"
 browser = BrowserManager()
 
 
