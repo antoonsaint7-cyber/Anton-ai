@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 
 class PlannedStep(BaseModel):
-    action: Literal["read", "click", "fill", "navigate", "screenshot"]
+    action: Literal["read", "click", "fill", "navigate", "screenshot", "upload"]
     selector: str = Field(default="", description="A CSS selector grounded in the supplied page snapshot.")
     value: str = Field(default="", description="Text to fill or an HTTP(S) URL to open. Never include passwords.")
     explanation: str = Field(default="", description="Brief reason for this step.")
