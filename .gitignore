@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+backend/.env
+backend/data/
+playwright/.cache/
+test-results/
+.pytest_cache/
+.DS_Store
+.idea/
+.vscode/
