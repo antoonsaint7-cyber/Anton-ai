@@ -75,6 +75,7 @@ class MainActivity : Activity() {
             allowContentAccess = false
             mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
             setSupportMultipleWindows(false)
+            safeBrowsingEnabled = true
         }
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, false)
         webView.webChromeClient = WebChromeClient()
@@ -87,8 +88,11 @@ class MainActivity : Activity() {
             }
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val uri = request?.url ?: return true
-                val allowedHost = android.net.Uri.parse(baseUrl).host
-                return uri.host != allowedHost
+                val allowedOrigin = android.net.Uri.parse(baseUrl)
+                val sameOrigin = uri.scheme == allowedOrigin.scheme &&
+                    uri.host == allowedOrigin.host &&
+                    uri.port == allowedOrigin.port
+                return !sameOrigin
             }
         }
     }
