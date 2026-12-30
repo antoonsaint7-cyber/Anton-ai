@@ -95,7 +95,8 @@ class BrowserManager:
         async with session.lock:
             return await session.page.evaluate(
                 """() => {
-                  const clean = s => (s || '').replace(/\\s+/g, ' ').trim().slice(0, 500);
+                  const normalize = s => (s || '').replace(/\\s+/g, ' ').trim();
+                  const clean = s => normalize(s).slice(0, 500);
                   const links = [...document.querySelectorAll('a[href]')].slice(0, 80).map(a => ({
                     text: clean(a.innerText || a.textContent), href: a.href
                   }));
@@ -114,7 +115,7 @@ class BrowserManager:
                   return {
                     title: document.title || '',
                     url: location.href,
-                    text: clean(document.body ? document.body.innerText : '').slice(0, 14000),
+                    text: normalize(document.body ? document.body.innerText : '').slice(0, 14000),
                     links, controls
                   };
                 }"""
