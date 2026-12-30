@@ -108,7 +108,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="ANTON AI AGENT",
-    version="0.2.0",
+    version="0.3.0",
     description="Local-first website task agent with visible browser snapshots, task history, and evidence checks.",
     lifespan=lifespan,
 )
@@ -150,7 +150,7 @@ async def home():
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "service": "ANTON AI AGENT", "version": "0.2.0"}
+    return {"status": "ok", "service": "ANTON AI AGENT", "version": "0.3.0"}
 
 
 @app.get("/api/sites")
