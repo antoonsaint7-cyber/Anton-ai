@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 
 from .browser import BrowserInputError, BrowserManager, validate_http_url
-from .llm import PlannerNotConfigured, create_plan, verify_task
+from .llm import PlannerNotConfigured, create_plan, discover_tasks, verify_task
 from .policy import evaluate_action, inspect_page_for_handoff
 from .vault import VaultNotConfigured, decrypt_text, encrypt_text
 
@@ -205,6 +205,26 @@ async def get_screenshot(session_id: str):
         return Response(content=image, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post("/api/sessions/{session_id}/discover")
+async def discover_page_tasks(session_id: str):
+    try:
+        snapshot = await browser.snapshot(session_id)
+        result = await discover_tasks(snapshot)
+        return {
+            "url": snapshot.get("url", ""),
+            "title": snapshot.get("title", ""),
+            "summary": result.summary,
+            "tasks": [item.model_dump() for item in result.tasks],
+            "count": len(result.tasks),
+        }
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except PlannerNotConfigured as exc:
+        raise HTTPException(status_code=424, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Task discovery failed: {exc}") from exc
 
 
 @app.post("/api/sessions/{session_id}/plan")
