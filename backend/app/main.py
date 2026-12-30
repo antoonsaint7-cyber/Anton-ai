@@ -336,17 +336,24 @@ async def execute_step(session_id: str, payload: ActionRequest):
             if payload.action == "screenshot":
                 evidence_path = await save_evidence(payload.task_id, session_id)
             after = await browser.snapshot(session_id)
+            handoff = inspect_page_for_handoff(after.get("text", ""))
+            next_status = "needs_user" if handoff.handoff_to_user else "in_progress"
             with db() as conn:
                 conn.execute(
                     """UPDATE tasks SET status=?,after_snapshot=?,evidence_path=?,
                        updated_at=CURRENT_TIMESTAMP WHERE task_id=?""",
-                    ("in_progress", json.dumps(after, ensure_ascii=False), evidence_path, payload.task_id),
+                    (next_status, json.dumps(after, ensure_ascii=False), evidence_path, payload.task_id),
                 )
                 add_task_event(conn, payload.task_id, "step_executed", {
                     "action": payload.action,
                     "selector": payload.selector,
                     "result": result.get("message", ""),
                 })
+                if handoff.handoff_to_user:
+                    add_task_event(conn, payload.task_id, "human_handoff", {"reason": handoff.reason})
+            if handoff.handoff_to_user:
+                result["handoff_to_user"] = True
+                result["reason"] = handoff.reason
         return result
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
